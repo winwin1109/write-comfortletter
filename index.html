@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>實用文寫作特訓：慰問信寫作助理</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 調整為較溫暖、沉穩的慰問信色調 */
+            --l2-bg: #f5f5f4; --l2-panel: #ffffff; --l2-primary: #6366f1; --l2-accent: #14b8a6;
+            --text-main: #333; --gold: #d97706; --danger: #ef4444;
+        }
+
+        body { margin: 0; padding: 0; background-color: var(--l2-bg); color: var(--text-main); font-family: 'Noto Sans TC', 'PMingLiU', serif; font-weight: 400; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        #level2-view { width: 100%; display: flex; justify-content: center; align-items: center; background-color: var(--l2-bg); height: 100vh; flex-direction: column; padding: 15px; box-sizing: border-box; }
+
+        .l2-container { width: 100%; max-width: 1300px; height: 100%; display: flex; flex-direction: column; background: #fff; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #e5e7eb; position: relative; }
+        .l2-header { flex-shrink: 0; background: #312e81; color: #fff; padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; font-family: 'Noto Sans TC', sans-serif; font-weight: 700;} 
+        .l2-header-title { font-size: 1.4em; display: flex; align-items: center; gap: 10px; } 
+        .l2-step-indicator { display: flex; gap: 10px; } 
+        .step-dot { width: 30px; height: 30px; border-radius: 50%; background: #4f46e5; display: flex; justify-content: center; align-items: center; transition: 0.3s; font-size:0.9em; cursor: not-allowed; opacity: 0.5;} 
+        .step-dot.unlocked { cursor: pointer; opacity: 1; } .step-dot.unlocked:hover { background: #818cf8; }
+        .step-dot.active { background: #facc15; color: #4338ca; box-shadow: 0 0 10px rgba(250, 204, 21, 0.5); opacity: 1; cursor: default; font-weight: bold;} 
+        .step-dot.done { background: var(--l2-accent); color: white; opacity: 1;}
+        .restart-btn { background: var(--danger); color: #fff; border: 2px solid #b91c1c; padding: 6px 15px; border-radius: 20px; cursor: pointer; margin-right: 15px; transition: 0.2s; display: flex; align-items: center;}
+        .restart-btn:hover { background: #dc2626; transform: scale(1.05); }
+
+        .l2-workspace { flex: 1; display: flex; overflow: hidden; background: #f8fafc; transition: 0.5s; }
+        
+        .l2-left-panel { flex: 4; padding: 25px; overflow-y: auto; background: #fff; border-right: 2px solid #e2e8f0; position: relative; transition: 0.5s; -webkit-overflow-scrolling: touch; }
+        .doc-paper { background: #fff; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #cbd5e1; position: relative; margin-bottom: 20px; font-family: 'PMingLiU', 'MingLiU', serif; line-height: 1.8; color: #333; } .doc-paper::before { content: ''; position: absolute; top: 0; left: 20px; bottom: 0; width: 2px; border-left: 2px solid #a5b4fc; } .doc-title { font-size: 1.2em; color: #333; border-bottom: 2px solid #ccc; padding-bottom: 5px; margin-bottom: 15px; margin-left: 15px; font-family: 'Noto Sans TC', sans-serif;} .doc-content { margin-left: 15px; font-size: 1.1em; } .doc-content ul { padding-left: 20px; margin: 5px 0; }
+        
+        /* 隱藏可點擊文字的顏色與粗體，使其與一般文字無異 */
+        .clickable-text { cursor: pointer; transition: 0.2s; border-radius: 2px; padding: 0 1px; display: inline; border-bottom: 1px solid transparent; color: inherit; font-weight: inherit;}
+        .clickable-text:hover { background: rgba(253, 224, 71, 0.4); border-bottom: 2px dashed #ca8a04; }
+        .clickable-text.used { background: #ccfbf1; color: #0f766e; border: none; font-weight: bold;}
+        
+        .l2-right-panel { flex: 6; display: flex; flex-direction: column; background: #fafaf9; transition: 0.5s; -webkit-overflow-scrolling: touch; overflow-y: auto; font-family: 'Noto Sans TC', sans-serif;}
+        .task-area { flex: 1; padding: 25px; font-size: 1.1em; line-height: 1.8; color: #475569; }
+        .task-title { font-size: 1.2em; color: #4338ca; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; } .task-title::before { content: '📋'; }
+        .task-box { background: #fff; border: 2px dashed #818cf8; border-radius: 10px; padding: 15px 20px; margin-bottom: 15px; }
+
+        .click-slot { display: inline-flex; align-items: center; justify-content: center; min-width: 100px; height: 30px; border-bottom: 3px solid #94a3b8; margin: 0 5px; padding: 0 10px; background: #f1f5f9; color: #64748b; cursor: pointer; transition: 0.2s; border-radius: 4px 4px 0 0; font-weight: bold; vertical-align: middle; font-size: 0.9em; }
+        .click-slot:hover { background: #e2e8f0; }
+        .click-slot.active { background: #fef08a; border-bottom-color: #ca8a04; box-shadow: 0 0 10px rgba(234, 179, 8, 0.4); transform: scale(1.05); color: #b45309; }
+        .click-slot.correct { background: #ccfbf1; border-bottom-color: #14b8a6; color: #0f766e; cursor: default; transform: none; box-shadow: none; }
+        .click-slot.error { animation: shake 0.4s; background: #fee2e2; border-bottom-color: #ef4444; color: #b91c1c; }
+
+        .data-bank-bar { flex-shrink: 0; background: #1e1b4b; color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 15px; border-top: 3px solid #cbd5e1; z-index: 20; font-family: 'Noto Sans TC', sans-serif;}
+        .data-bank-title { font-weight: bold; color: #facc15; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .data-pills-container { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        .data-pill { background: #6366f1; color: white; padding: 4px 12px; border-radius: 15px; font-size: 0.85em; font-weight: bold; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); animation: popIn 0.4s; }
+        
+        .mcq-block { margin-top: 15px; }
+        .mcq-title { font-weight: bold; color: #3730a3; margin-bottom: 10px; font-size: 0.95em; }
+        .mcq-options { display: flex; flex-direction: column; gap: 8px; }
+        .mcq-btn { background: #f8fafc; border: 1px solid #94a3b8; padding: 10px; border-radius: 6px; text-align: left; cursor: pointer; font-size: 0.95em; transition: 0.2s; color: #334155; font-weight: bold; font-family: 'Noto Sans TC', sans-serif;}
+        .mcq-btn:hover { background: #e0e7ff; border-color: #6366f1; }
+        .mcq-btn.correct { background: #ccfbf1; border-color: #14b8a6; color: #0f766e; }
+        .mcq-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; animation: shake 0.4s; }
+
+        .feedback-msg { font-size: 0.9em; margin-top: 2px; margin-bottom: 8px; padding: 10px 15px; border-radius: 6px; animation: fadeIn 0.3s; display: none; line-height: 1.5; font-weight: bold; font-family: 'Noto Sans TC', sans-serif; }
+        .feedback-msg.error { background: #fee2e2; color: #b91c1c; border-left: 4px solid #ef4444; display: block; }
+        .feedback-msg.success { background: #ccfbf1; color: #0f766e; border-left: 4px solid #14b8a6; display: block; }
+
+        .l2-overlay { position: absolute; top:0; left:0; right:0; bottom:0; background: rgba(255,255,255,0.95); z-index: 50; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-family: 'Noto Sans TC', sans-serif;}
+        .l2-overlay h2 { font-size: 2.5em; color: var(--l2-accent); margin-bottom: 10px; font-weight: 700;} .l2-overlay p { font-size: 1.3em; color: #475569; margin-bottom: 30px; font-weight: 700;}
+        .btn-next-panel { background: var(--l2-primary); color: white; border: none; padding: 15px 40px; font-size: 1.2em; font-weight: bold; border-radius: 30px; cursor: pointer; transition: 0.2s; box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4); margin: 5px; font-family: 'Noto Sans TC', sans-serif;} .btn-next-panel:hover { background: #4f46e5; transform: scale(1.05); }
+        
+        .btn-secret { background: #f59e0b; color: white; border: none; padding: 10px 25px; font-size: 1.1em; font-weight: bold; border-radius: 30px; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4); margin-top: 15px; font-family: 'Noto Sans TC', sans-serif; display: inline-flex; align-items: center; gap: 8px; animation: pulseSecret 2s infinite;}
+        .btn-secret:hover { background: #d97706; transform: scale(1.08); }
+        @keyframes pulseSecret { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
+
+        .panel-content { display: none; } .panel-content.active { display: flex; flex-direction: column; animation: fadeIn 0.4s; height: 100%; }
+        
+        #l2-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150px); background: #ef4444; color: white; padding: 15px 30px; border-radius: 12px; font-size: 1.05em; font-weight: bold; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4); display: flex; align-items: center; gap: 10px; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; font-family: 'Noto Sans TC', sans-serif; max-width: 80%; line-height: 1.5; text-align: left; } 
+        #l2-toast.show { transform: translateX(-50%) translateY(0); }
+        #l2-toast.success { background: #14b8a6; box-shadow: 0 10px 25px rgba(20, 184, 166, 0.4); }
+
+        /* Step 5/6: Structure Building */
+        .mapping-container { display: flex; gap: 20px; height: 100%; flex: 1; position: relative; transition: 0.5s; font-family: 'Noto Sans TC', sans-serif;}
+        .mapping-left { flex: 4; background: #fdf8f5; border-radius: 10px; padding: 20px; border: 2px dashed #cbd5e1; display:flex; flex-direction:column; gap:10px; overflow-y:auto; transition: 0.5s; -webkit-overflow-scrolling: touch;}
+        .mapping-pill { background: #6366f1; color: white; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.2s; }
+        .mapping-pill:hover { transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.3); }
+        .mapping-pill.selected { background: #d97706; transform: scale(1.05); }
+        .mapping-pill.used { opacity: 0; pointer-events: none; display:none; } 
+        
+        .mapping-right { flex: 6; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 10px; transition: 0.5s; -webkit-overflow-scrolling: touch;}
+        .mapping-right.expanded-view { flex: 10; padding: 0 20px; }
+        .mapping-right.expanded-view .structure-slot { padding: 20px; border-width: 3px; margin-bottom: 5px; }
+
+        .structure-slot { background: #fff; border: 2px solid #94a3b8; border-radius: 8px; padding: 12px; height: auto; display: flex; flex-direction: column; justify-content: flex-start; transition: 0.3s; position: relative; cursor: pointer;}
+        .structure-slot:hover { border-color: #6366f1; background: #eef2ff; }
+        .structure-slot.filled { background: #f0fdfa; border-color: #14b8a6; cursor: default; }
+        
+        .slot-title { font-size: 0.95em; color: #3730a3; margin-bottom: 5px; font-weight: bold; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center;}
+        .slot-content { display: flex; flex-direction: column; gap: 8px; margin-top: 5px; }
+        .data-box { background: #ccfbf1; padding: 10px 15px; border-radius: 8px; border: 2px solid #14b8a6; font-size: 0.95em; line-height: 1.5; color: #0f766e; word-break: break-word; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-weight: bold; animation: fadeIn 0.4s;}
+
+        .self-improve-btn { background: #d97706; color: #fff; border: none; padding: 5px 12px; border-radius: 15px; font-size: 0.85em; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: none; margin-left: auto; flex-shrink: 0;}
+        .self-improve-btn.show { display: inline-flex; align-items: center; gap: 5px; animation: popIn 0.3s; }
+        .self-improve-btn:hover { background: #b45309; transform: scale(1.05); }
+
+        #l2-success-banner { display:none; background:#14b8a6; color:white; padding:20px; text-align:center; border-radius:8px; margin-bottom:15px; animation: popIn 0.5s; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); flex-shrink: 0;}
+        .banner-title { font-weight:bold; font-size:1.2em; margin-bottom: 5px; }
+
+        /* General Modal */
+        .general-modal { position: absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.85); z-index: 2000; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; font-family: 'Noto Sans TC', sans-serif;}
+        .modal-box { background: #fff; width: 90%; max-width: 800px; max-height: 90vh; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.3); border: 3px solid #d97706; }
+        .modal-header { background: #fffbeb; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #fde68a; flex-shrink: 0; }
+        .modal-title { color: #b45309; font-size: 1.3em; font-weight: 900; margin: 0; }
+        .modal-close { background: #ef4444; color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+        .modal-content { padding: 20px; overflow-y: auto; flex: 1; background: #f8fafc; -webkit-overflow-scrolling: touch; }
+        
+        .improve-item { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .improve-item:hover { border-color: #6366f1; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .improve-phrase { padding: 15px; font-weight: bold; color: #3730a3; display: flex; justify-content: space-between; align-items: center; line-height: 1.5; }
+        .improve-phrase::after { content: '▼'; font-size: 0.8em; color: #94a3b8; margin-left: 10px; }
+        .improve-example { padding: 0 15px 15px 15px; color: #0f766e; display: none; font-size: 1em; border-top: 1px dashed #e2e8f0; margin-top: 5px; padding-top: 10px; line-height: 1.6;}
+        .improve-item.open .improve-example { display: block; animation: fadeIn 0.3s; }
+        .improve-item.open .improve-phrase::after { content: '▲'; }
+        
+        .example-block { background: #f0fdfa; border-left: 4px solid #14b8a6; padding: 12px 15px; margin-bottom: 10px; border-radius: 0 8px 8px 0; color: #0f766e; }
+        
+        /* Piano Game CSS */
+        #piano-game-container { width: 100%; height: 100%; display: flex; flex-direction: column; background: #0f172a; position: relative; overflow: hidden; font-family: 'Noto Sans TC', sans-serif;}
+        .piano-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; color: white; border-bottom: 2px solid #334155; z-index: 10; background: rgba(15, 23, 42, 0.9);}
+        .piano-stats { font-size: 1.2em; font-weight: bold; display: flex; gap: 20px; }
+        .piano-stats span { color: #fbbf24; }
+        .piano-play-area { flex: 1; position: relative; background: linear-gradient(to bottom, #0f172a, #1e293b); overflow: hidden; }
+        
+        /* Falling words */
+        .falling-word { position: absolute; left: 50%; transform: translateX(-50%); background: white; color: #0f172a; font-weight: bold; font-size: 1.2em; padding: 15px 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 3px solid #cbd5e1; z-index: 5; text-align: center; white-space: nowrap;}
+        
+        /* Piano Keys */
+        .piano-keys { display: flex; height: 120px; border-top: 4px solid #475569; z-index: 10;}
+        .piano-key { flex: 1; border-right: 2px solid #334155; display: flex; justify-content: center; align-items: center; font-size: 1.1em; font-weight: bold; color: white; cursor: pointer; transition: 0.1s; user-select: none; position: relative;}
+        .piano-key:last-child { border-right: none; }
+        .piano-key.bg { background: #4f46e5; border-bottom: 8px solid #312e81; }
+        .piano-key.bg:active, .piano-key.bg.pressed { background: #6366f1; border-bottom-width: 2px; transform: translateY(6px); }
+        .piano-key.comfort { background: #d946ef; border-bottom: 8px solid #86198f; }
+        .piano-key.comfort:active, .piano-key.comfort.pressed { background: #e879f9; border-bottom-width: 2px; transform: translateY(6px); }
+        .piano-key.assist { background: #06b6d4; border-bottom: 8px solid #115e59; }
+        .piano-key.assist:active, .piano-key.assist.pressed { background: #2dd4bf; border-bottom-width: 2px; transform: translateY(6px); }
+        .piano-key.encourage { background: #f59e0b; border-bottom: 8px solid #92400e; }
+        .piano-key.encourage:active, .piano-key.encourage.pressed { background: #fbbf24; border-bottom-width: 2px; transform: translateY(6px); }
+        
+        /* Key labels for PC */
+        .key-hint { position: absolute; top: 10px; right: 10px; font-size: 0.7em; opacity: 0.6; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px;}
+
+        .piano-start-screen { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.95); z-index: 20; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center;}
+        .diff-btn { background: transparent; border: 2px solid white; color: white; padding: 12px 30px; font-size: 1.2em; border-radius: 30px; margin: 10px; cursor: pointer; transition: 0.3s; font-weight: bold;}
+        .diff-btn:hover { background: white; color: #0f172a; transform: scale(1.1);}
+        
+        .header-back-btn { background: #ef4444; border: none; color: white; font-size: 1em; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; font-family: 'Noto Sans TC', sans-serif; transition: 0.2s; box-shadow: 0 2px 5px rgba(239,68,68,0.4); }
+        .header-back-btn:hover { background: #dc2626; transform: scale(1.05); }
+
+        /* Feedback flashes */
+        .flash-overlay { position: absolute; top:0; left:0; right:0; bottom:0; pointer-events: none; z-index: 15; opacity: 0; transition: opacity 0.2s;}
+        .flash-overlay.success { background: rgba(20, 184, 166, 0.3); opacity: 1; }
+        .flash-overlay.error { background: rgba(239, 68, 68, 0.4); opacity: 1; }
+
+        .footer-text { text-align: center; padding: 10px; color: #64748b; font-size: 0.85em; font-weight: normal; margin-top: auto; font-family: 'Noto Sans TC', sans-serif;}
+
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to {opacity:1; transform: translateY(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+
+        @media (max-width: 950px) {
+            #level2-view { padding: 0; }
+            .l2-container { border-radius: 0; border: none; }
+            .l2-header { flex-wrap: wrap; padding: 10px 15px; }
+            .l2-header-title { font-size: 1.1em; margin-top: 10px; width: 100%; justify-content: center; }
+            .l2-workspace { flex-direction: column; } 
+            .l2-left-panel { flex: none; height: 35vh; border-right: none; border-bottom: 3px solid #cbd5e1; } 
+            .l2-left-panel.step5-mode { height: auto; flex: 1; border-bottom: none; display: flex; flex-direction: column; padding: 15px 10px; }
+            .mapping-container { flex-direction: column; flex: 1; }
+            .mapping-left { height: 25vh; flex: none; border-bottom: 2px solid #cbd5e1; margin-bottom: 10px; padding-bottom: 10px; }
+            .mapping-right { flex: 1; height: auto; padding-right: 5px; }
+            .l2-right-panel { flex: 1; height: 50vh; }
+            .piano-keys { height: 90px; }
+            .piano-key { font-size: 0.9em; padding: 0 5px; text-align: center; line-height: 1.2;}
+            .key-hint { display: none; } /* Hide keyboard hints on mobile */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="level2-view">
+        <div class="l2-container">
+            <div class="l2-header">
+                <div style="display:flex; align-items:center;">
+                    <button class="restart-btn" onclick="location.reload()" title="回到首頁">↺ 重新開始</button>
+                    <div class="l2-header-title">📋 慰問信寫作助理：資料分析與結構重組</div>
+                </div>
+                <div class="l2-step-indicator">
+                    <div class="step-dot active unlocked" id="dot-1" onclick="navToPanel(1)">1</div>
+                    <div class="step-dot" id="dot-2" onclick="navToPanel(2)">2</div>
+                    <div class="step-dot" id="dot-3" onclick="navToPanel(3)">3</div>
+                    <div class="step-dot" id="dot-4" onclick="navToPanel(4)">4</div>
+                    <div class="step-dot" id="dot-5" onclick="navToPanel(5)">5</div>
+                    <div class="step-dot" id="dot-6" onclick="navToPanel(6)" style="border-radius:8px; padding:0 5px;">架構</div>
+                </div>
+            </div>
+
+            <div class="l2-workspace">
+                <div class="l2-left-panel" id="main-left-panel">
+                    
+                    <div id="all-docs-wrapper">
+                        
+                        <div class="doc-paper">
+                            <div class="doc-title" style="text-decoration: underline; border: none; font-family: 'PMingLiU', 'MingLiU', serif;">情景</div>
+                            <div class="doc-content">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;你是金寶家具中心客戶服務部的文員洪嘉文。辦公室助理<span class="clickable-text" data-val="陸世榮" data-target="salutation">陸世榮</span>前天<span class="clickable-text" data-val="外出工作時遇到車禍" data-target="intro">外出工作時遇到車禍</span>，現正住院治療。請參考資料一至五，構思如何以<span class="clickable-text" data-val="李明哲" data-target="signoff">經理李明哲</span>的名義撰寫一封慰問信。
+                            </div>
+                        </div>
+
+                        <div class="doc-paper">
+                            <div class="doc-title" style="border:none;">資料一：部門經理李明哲與你的對話</div>
+                            <div class="doc-content" style="font-size: 0.95em;">
+                                <table style="width: 100%; border-collapse: collapse; border: 1px solid #333;">
+                                    <tr>
+                                        <td style="border: 1px solid #333; padding: 8px; font-weight: bold; width: 80px;">李明哲</td>
+                                        <td style="border: 1px solid #333; padding: 8px;">知道世榮的情況嗎？</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #333; padding: 8px; font-weight: bold;">洪嘉文</td>
+                                        <td style="border: 1px solid #333; padding: 8px;">他<span class="clickable-text" data-val="背部受傷" data-target="intro">背部受傷</span>，正住院治療，應該有一段時間不能上班。昨天我跟世榮的太太通過電話，才知道原來他有<span class="clickable-text" data-val="三個年紀很小的孩子" data-target="details">三個年紀很小的孩子</span>，怪不得平日他一下班便趕着回家。<span class="clickable-text" data-val="一個人擔起全家的經濟支出" data-target="details">世榮一個人擔起全家的經濟支出</span>，真不簡單啊！經理，同事們都很想到醫院探望世榮呢！但人太多的話，<span class="clickable-text" data-val="怕影響他休息" data-target="details">怕影響他休息</span>，而且醫院亦不容許太多人一起探病。</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #333; padding: 8px; font-weight: bold;">李明哲</td>
+                                        <td style="border: 1px solid #333; padding: 8px;">我也想去看他，不過，我<span class="clickable-text" data-val="明天下午要到北京公幹" data-target="details">明天下午要到北京公幹</span>，現在還有大量文件要處理，實在分身不暇。這樣吧，你以我的名義寫一封慰問信，連同公司發送的<span class="clickable-text" data-val="五千元慰問金" data-target="details">五千元慰問金</span>，代表公司到醫院探望世榮。</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #333; padding: 8px; font-weight: bold;">洪嘉文</td>
+                                        <td style="border: 1px solid #333; padding: 8px;">好的。那麼他的工作安排如何？</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #333; padding: 8px; font-weight: bold;">李明哲</td>
+                                        <td style="border: 1px solid #333; padding: 8px;"><span class="clickable-text" data-val="暫時請同事們分擔" data-target="details">暫時請同事們分擔</span>一下吧！我稍後會宣佈有關安排。</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #333; padding: 8px; font-weight: bold;">洪嘉文</td>
+                                        <td style="border: 1px solid #333; padding: 8px;">世榮一向工作勤奮，跟同事的關係很好，相信同事們都不會介意的。</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #333; padding: 8px; font-weight: bold;">李明哲</td>
+                                        <td style="border: 1px solid #333; padding: 8px;">你跟世榮說，要他<span class="clickable-text" data-val="安心養傷" data-target="encouragement">安心養傷</span>，公司一定會<span class="clickable-text" data-val="等他康復回來" data-target="encouragement">等他康復回來</span>。另外，請你跟人事部了解一下，有關<span class="clickable-text" data-val="工傷賠償" data-target="details">工傷賠償</span>的安排。</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="doc-paper">
+                            <div class="doc-title" style="border:none;">資料二：網上新聞報導</div>
+                            <div class="doc-content" style="font-size: 0.95em;">
+                                <div style="border: 1px solid #333; padding: 15px; box-shadow: 3px 3px 0 #ccc;">
+                                    <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:10px;">
+                                        <span>荃灣重型貨車撼的士撞傷途人</span>
+                                        <span>2025-06-02</span>
+                                    </div>
+                                    <p style="line-height: 1.6;">
+                                        <span class="clickable-text" data-val="荃灣" data-target="intro">荃灣</span>一輛重型貨車失控，撞向一輛停在交通燈前的的士，再將的士推前，撞傷四名途人。事發於下午三時許，一輛重型貨車駛至德士古道與大窩口道交界時，失控撞向一輛停在交通燈前的的士，的士被推前，撞傷四名正沿人行橫道橫過馬路的途人。兩男兩女傷者被的士撞至倒地，分別背部及手部受傷，被送往醫院治理。肇事重型貨車在意外後停在人行橫道，重型貨車車頭及的士車尾嚴重損毀，兩名司機均未受傷。警方正調查意外原因。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="doc-paper">
+                            <div class="doc-title" style="border:none;">資料三 & 四：公司網頁與法例</div>
+                            <div class="doc-content" style="font-size: 0.9em;">
+                                <b>資料三：公司網頁——最新近況</b>
+                                <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; background: #fafafa;">
+                                    <h3 style="text-align:center; margin-top:0;">2024「社會關愛企業計劃」頒獎典禮</h3>
+                                    <p>「社會關愛企業計劃」旨在構建企業社會關愛及社會創新之平台，以表彰企業及領袖在<span class="clickable-text" data-val="保障員工" data-target="stance">保障員工</span>、環保減排及公益服務上之成就與貢獻，提升社會責任意識。金寶家具中心自去年參加此計劃，現獲頒「<span class="clickable-text" data-val="社會關愛企業" data-target="stance">社會關愛企業</span>」獎狀，以肯定我司對社會的貢獻，深感榮幸。 (2024.4.8)</p>
+                                </div>
+
+                                <b>資料四：《僱員補償條例》（節錄）</b>
+                                <div style="border: 1px solid #ccc; padding: 10px; background: #fafafa;">
+                                    <p><b>工傷意外</b><br>
+                                    僱員若在受僱工作期間因工遭遇意外以致受傷或死亡，即使僱員在意外發生時可能犯錯或疏忽，僱主在一般情況下仍須負起本條例下的補償責任。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="doc-paper">
+                            <div class="doc-title" style="border:none;">資料五：名片</div>
+                            <div class="doc-content" style="font-size: 0.95em; display: flex; gap: 15px;">
+                                <div style="flex:1; border:1px solid #333; padding:15px; position:relative;">
+                                    <div style="margin-bottom: 25px;">金寶家具中心</div>
+                                    <div style="text-align:center; font-size:1.4em; font-family:'PMingLiU', serif;">李明哲</div>
+                                    <div style="text-align:center; margin-bottom: 30px;"><span class="clickable-text" data-val="客戶服務部經理" data-target="signoff">客戶服務部<br>經理</span></div>
+                                    <div style="font-size: 0.85em; line-height: 1.4;">
+                                        電話：2886 8866<br>
+                                        電郵：mingzheli@jinbao.com.hk<br>
+                                        地址：九龍紅磡土瓜灣道 126 號
+                                    </div>
+                                </div>
+                                <div style="flex:1; border:1px solid #333; padding:15px; position:relative;">
+                                    <div style="margin-bottom: 25px;">金寶家具中心</div>
+                                    <div style="text-align:center; font-size:1.4em; font-family:'PMingLiU', serif;">洪嘉文</div>
+                                    <div style="text-align:center; margin-bottom: 30px;">客戶服務部<br>文員</div>
+                                    <div style="font-size: 0.85em; line-height: 1.4;">
+                                        電話：2886 8868<br>
+                                        電郵：jiawenhong@jinbao.com.hk<br>
+                                        地址：九龍紅磡土瓜灣道 126 號
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div> <div class="mapping-container" style="display:none;" id="mapping-wrapper">
+                        <div class="mapping-left" id="l2-mapping-source">
+                            <div style="font-weight:bold; color:#b45309; margin-bottom:10px;">📂 點擊分配資料卡片：</div>
+                        </div>
+                        <div class="mapping-right" id="l2-mapping-right">
+                            <div id="l2-success-banner">
+                                <div class="banner-title">🎉 完美重組！</div>
+                                <div>請點擊各段落的「💡自我增值」探索慰問詞彙與例句！</div>
+                                <button class="btn-secret" onclick="openPianoGame()">🔓 解鎖神秘關卡：詞彙鋼琴挑戰</button>
+                            </div>
+
+                            <div class="structure-slot" data-slot="salutation">
+                                <div class="slot-title"><span>上款 (受文者稱呼)</span></div>
+                                <div class="slot-content"></div>
+                            </div>
+                            <div class="structure-slot" data-slot="intro">
+                                <div class="slot-title"><span>1. 引言 (交代意外背景與表示慰問)</span> <button class="self-improve-btn" onclick="openImproveModal('intro'); event.stopPropagation();">💡 自我增值</button></div>
+                                <div class="slot-content"></div>
+                            </div>
+                            <div class="structure-slot" data-slot="stance">
+                                <div class="slot-title"><span>2. 主體 (申述公司立場 - 展現關顧)</span> <button class="self-improve-btn" onclick="openImproveModal('stance'); event.stopPropagation();">💡 自我增值</button></div>
+                                <div class="slot-content"></div>
+                            </div>
+                            <div class="structure-slot" data-slot="details">
+                                <div class="slot-title"><span>3. 主體 (交代細節與提供協助)</span> <button class="self-improve-btn" onclick="openImproveModal('details'); event.stopPropagation();">💡 自我增值</button></div>
+                                <div class="slot-content"></div>
+                            </div>
+                            <div class="structure-slot" data-slot="encouragement">
+                                <div class="slot-title"><span>4. 結語 (給予鼓勵與祝願)</span> <button class="self-improve-btn show" onclick="openImproveModal('encouragement'); event.stopPropagation();">💡 自我增值</button></div>
+                                <div class="slot-content"><div style="color:#b45309; font-style:italic; font-size:0.9em;">(請點擊自我增值參考鼓勵寫法)</div></div>
+                            </div>
+                            <div class="structure-slot" data-slot="closing">
+                                <div class="slot-title"><span>祝頌語</span> <button class="self-improve-btn show" onclick="openImproveModal('closing'); event.stopPropagation();">💡 自我增值</button></div>
+                                <div class="slot-content"><div style="color:#b45309; font-style:italic; font-size:0.9em;">(請點擊自我增值參考祝頌語)</div></div>
+                            </div>
+                            <div class="structure-slot" data-slot="signoff">
+                                <div class="slot-title"><span>下款 (發文者署名)</span> <button class="self-improve-btn" onclick="openImproveModal('signoff'); event.stopPropagation();">💡 自我增值</button></div>
+                                <div class="slot-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="l2-right-panel" id="l2-right-wrapper">
+                    <div class="task-area">
+                        
+                        <div id="l2-task-1" class="panel-content active">
+                            <div class="task-title">步驟一：確立寫作身分與對象</div>
+                            <div class="task-box">
+                                <p style="color:#b45309; font-weight:bold; margin-bottom:10px;">💡 請仔細閱讀左側資料，並找出對應資訊收集至下方：</p>
+                                <p>1. 這封慰問信要寫給誰？<br>👉 <div class="click-slot" data-ans="陸世榮|世榮">點我，再點左側尋找</div></p>
+                                <p>2. 信件的下款（發信人）是誰？<br>👉 <div class="click-slot" data-ans="李明哲">點我，再點左側尋找</div></p>
+                                <p>3. 收信人發生了什麼事？<br>👉 <div class="click-slot" data-ans="外出工作時遇到車禍">點我，再點左側尋找</div></p>
+                            </div>
+                            <div class="mcq-block">
+                                <div class="mcq-title">Q: 根據情境，洪嘉文的角色是什麼？</div>
+                                <div class="mcq-options">
+                                    <button class="mcq-btn" data-feedback="題目要求「以經理李明哲的名義」撰寫，所以下款不能出現洪嘉文。" onclick="checkL2MC(this, false)">A. 發信人（下款寫洪嘉文）</button>
+                                    <button class="mcq-btn" data-feedback="收信人是遇到車禍的陸世榮哦！" onclick="checkL2MC(this, false)">B. 收信人</button>
+                                    <button class="mcq-btn" data-feedback="洪嘉文是代筆人，負責草擬信件，但信件發出時是以經理的名義。" onclick="checkL2MC(this, true)">C. 代筆人（負責草擬，不出現於下款）</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="l2-task-2" class="panel-content">
+                            <div class="task-title">步驟二：了解受傷細節與家庭狀況</div>
+                            <div class="task-box">
+                                <p style="color:#b45309; font-weight:bold; margin-bottom:10px;">💡 慰問信必須展現同理心。請從左側的「對話」與「新聞」中，收集世榮的遭遇細節：</p>
+                                <p style="margin-bottom: 5px;">1. 意外發生的地點與傷勢：<br>👉 <div class="click-slot" data-ans="荃灣">點左側收集地點</div> 及 <div class="click-slot" data-ans="背部受傷">點左側收集傷勢</div></p>
+                                
+                                <hr style="border-top: 1px dashed #cbd5e1; margin: 15px 0;">
+
+                                <p style="margin-bottom: 5px;">2. 世榮的家庭負擔為什麼很重？<br>👉 他有 <div class="click-slot" data-ans="三個年紀很小的孩子">點左側收集</div> ，且 <div class="click-slot" data-ans="一個人擔起全家的經濟支出">點左側收集</div></p>
+                                
+                                <div class="mcq-block" style="margin-bottom:15px; margin-top:5px; padding-left:20px; border-left: 3px solid #cbd5e1;">
+                                    <div class="mcq-title">Q: 提及他的家庭狀況時，應該用什麼語氣？</div>
+                                    <div class="mcq-options">
+                                        <button class="mcq-btn" data-feedback="這樣寫有如怪責對方，毫無同情心！" onclick="checkL2MC(this, false)">A. 責備語氣：「你家裡這麼多負擔，走路還不小心點？」</button>
+                                        <button class="mcq-btn" data-feedback="慰問信應具備同理心，表達我們明白他停工會對家庭造成困擾。" onclick="checkL2MC(this, true)">B. 體諒語氣：「我們知道你是家庭經濟支柱，這次意外必定為你和家人帶來困擾...」</button>
+                                        <button class="mcq-btn" data-feedback="慰問信不需要寫得像社會調查報告，應著重情感交流。" onclick="checkL2MC(this, false)">C. 客觀語氣：「根據資料，閣下育有三名幼子及為家中唯一收入來源。」</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-block" style="margin-bottom:15px; padding-left:20px; border-left: 3px solid #cbd5e1;">
+                                    <div class="mcq-title">Q: 在信中表達慰問時，哪一種說法比較適切且真誠？</div>
+                                    <div class="mcq-options">
+                                        <button class="mcq-btn" data-feedback="這樣寫缺乏同理心，像在責備對方。" onclick="checkL2MC(this, false)">A. 「聽說你出車禍了，真是太不小心了，祝你好運。」</button>
+                                        <button class="mcq-btn" data-feedback="正確！清楚點出意外並表達團隊的擔憂，非常適切。" onclick="checkL2MC(this, true)">B. 「得知你發生意外，我們深表同情，同事們都非常擔心你的傷勢。」</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="l2-task-3" class="panel-content">
+                            <div class="task-title">步驟三：確立公司支援與立場</div>
+                            <div class="task-box">
+                                <p>公司除了口頭慰問，更提供實質協助，安定員工的心。</p>
+                                <p style="color:#b45309; font-weight:bold; margin-bottom:10px;">💡 請向下捲動左側資料，收集公司提供的實質協助與核心立場：</p>
+                                <p>1. 為解決經濟困難，公司送上：<br>👉 <div class="click-slot" data-ans="五千元慰問金">點我，再點左側對話</div></p>
+                                <p>2. 工作與醫療費用的安排：<br>👉 <div class="click-slot" data-ans="暫時請同事們分擔">點左側對話</div> 及 <div class="click-slot" data-ans="工傷賠償">點左側對話</div></p>
+                                <p>3. 公司的核心價值（申述立場用）：<br>👉 榮獲 <div class="click-slot" data-ans="社會關愛企業">點左側網頁</div> 致力於 <div class="click-slot" data-ans="保障員工">點左側網頁</div></p>
+                            </div>
+                            <div class="mcq-block">
+                                <div class="mcq-title">Q: 在信中提及「工傷賠償」的目的是什麼？</div>
+                                <div class="mcq-options">
+                                    <button class="mcq-btn" data-feedback="慰問信的目的是安撫員工情緒，讓他不用擔心醫藥費。" onclick="checkL2MC(this, true)">A. 讓世榮安心養傷，不用擔心龐大的醫療費用。</button>
+                                    <button class="mcq-btn" data-feedback="如果強調是被迫的，會讓公司顯得很無情，失去慰問的意義。" onclick="checkL2MC(this, false)">B. 警告世榮這是法例規定的，公司是被迫賠償的。</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="l2-task-4" class="panel-content">
+                            <div class="task-title">步驟四：解釋探病安排</div>
+                            <div class="task-box">
+                                <p>為了避免產生誤會（以為經理或同事不關心他），必須在信中清楚解釋未能全員探望的原因。</p>
+                                <p style="color:#b45309; font-weight:bold; margin-bottom:10px;">💡 請從左側對話中找出原因：</p>
+                                <p>1. 經理李明哲未能親自探望的原因：<br>👉 <div class="click-slot" data-ans="明天下午要到北京公幹">點我，點左側對應文字</div></p>
+                                <p>2. 未能安排全體同事探病的原因：<br>👉 <div class="click-slot" data-ans="怕影響他休息">點我，點左側對應文字</div></p>
+                            </div>
+                            
+                            <div class="mcq-block" style="margin-top:20px;">
+                                <div class="mcq-title">Q: 下款的寫法應該是什麼？（點擊左側名片確認職銜）</div>
+                                <div class="mcq-options">
+                                    <button class="mcq-btn" data-feedback="這是洪嘉文的職銜，但信是代經理寫的。" onclick="checkL2MC(this, false)">A. 客戶服務部文員 洪嘉文 啟</button>
+                                    <button class="mcq-btn" data-feedback="正確！信件是以李明哲的名義發出的。" onclick="checkL2MC(this, true)">B. 客戶服務部經理 李明哲 啟</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="l2-task-5" class="panel-content">
+                            <div class="task-title">步驟五：給予鼓勵與祝願</div>
+                            <div class="task-box">
+                                <p>慰問信的結尾，我們需要給予受傷員工正面的鼓勵，讓他能安心休養。</p>
+                                <p style="color:#b45309; font-weight:bold; margin-bottom:10px;">💡 請從左側對話中，找出經理要你轉達的鼓勵話語：</p>
+                                <p>1. 經理希望世榮如何面對傷勢？<br>👉 要他 <div class="click-slot" data-ans="安心養傷">點左側收集</div></p>
+                                <p>2. 公司對他的承諾是什麼？<br>👉 公司一定會 <div class="click-slot" data-ans="等他康復回來">點左側收集</div></p>
+                            </div>
+                            
+                            <div class="mcq-block" style="margin-top:20px;">
+                                <div class="mcq-title">Q: 若要用「書面白話」來補充慰問，拉近與世榮的距離，可以加入哪句話？</div>
+                                <div class="mcq-options">
+                                    <button class="mcq-btn" data-feedback="這是公事公辦的語氣，無法達到「安慰」的效果。" onclick="checkL2MC(this, false)">A. 「這是公司規定的慰問流程，請你簽收。」</button>
+                                    <button class="mcq-btn" data-feedback="正確！這句話充滿人情味，能有效安撫受傷員工的心情。" onclick="checkL2MC(this, true)">B. 「希望這封信與慰問金，能為你和家人帶來一點安慰。」</button>
+                                </div>
+                            </div>
+
+                            <div class="mcq-block" style="margin-top:20px;">
+                                <div class="mcq-title">Q: 綜合以上，結尾想要鼓勵世榮，哪一句話最適合？</div>
+                                <div class="mcq-options">
+                                    <button class="mcq-btn" data-feedback="這樣寫壓力太大了，完全沒有鼓勵的效果！" onclick="checkL2MC(this, false)">A. 「請你趕快把傷養好，公司還有很多專案等你回來處理！」</button>
+                                    <button class="mcq-btn" data-feedback="正確！傳達了公司的支持，讓他沒有後顧之憂。" onclick="checkL2MC(this, true)">B. 「請安心休養，不要操之過急，公司一定會等你康復回來。」</button>
+                                </div>
+                            </div>
+                            <div class="mcq-block" style="margin-top:20px;">
+                                <div class="mcq-title">Q: 根據世榮的情況，信件最後的「祝頌語」應該用哪一句？</div>
+                                <div class="mcq-options">
+                                    <button class="mcq-btn" data-feedback="這句太過籠統，對於生病受傷的人有更專屬的祝賀語。" onclick="checkL2MC(this, false)">A. 祝 身體健康</button>
+                                    <button class="mcq-btn" data-feedback="正確！這是對傷病者最貼切的祝頌語。" onclick="checkL2MC(this, true)">B. 祝 早日康復</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-bank-bar" id="data-bank-bar">
+                <div class="data-bank-title">📂 收集庫：</div>
+                <div class="data-pills-container" id="data-pills-container">
+                    <span style="color:#cbd5e1; font-size:0.85em; font-weight:normal;">尚未收集資料...</span>
+                </div>
+            </div>
+            
+            <div class="footer-text">從傳統走向未來</div>
+
+            <div id="l2-done-overlay" class="l2-overlay">
+                <h2>✔ 步驟完成！</h2><p>資料收集與分析良好，繼續下一步！</p>
+                <button class="btn-next-panel" onclick="processNextL2Panel()">繼續</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="improve-modal" class="general-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="im-title">自我增值：慰問信專用詞彙與句型</h3>
+                <button class="modal-close" onclick="closeImproveModal()">X</button>
+            </div>
+            <div class="modal-content" id="im-content"></div>
+        </div>
+    </div>
+
+    <div id="piano-game-modal" class="general-modal" style="padding:0; background:rgba(0,0,0,0.95);">
+        <div id="piano-game-container">
+            <div class="piano-header">
+                <div style="font-size:1.5em; font-weight:bold;">🎹 詞彙鋼琴挑戰</div>
+                <div class="piano-stats">
+                    <div>分數: <span id="pg-score">0</span></div>
+                    <div>生命: <span id="pg-lives">❤️❤️❤️</span></div>
+                </div>
+                <button class="header-back-btn" onclick="closePianoGame()">⬅ 回到架構</button>
+            </div>
+            
+            <div class="piano-play-area" id="pg-play-area">
+                <div class="flash-overlay" id="pg-flash"></div>
+                
+                <div class="piano-start-screen" id="pg-start-screen">
+                    <h2 style="color:#facc15; margin-bottom:10px;">請選擇難度</h2>
+                    <p style="margin-bottom:30px; font-size:1.1em;">分辨掉落的詞彙屬於哪個慰問信段落，<br>點擊下方對應的琴鍵來接住它！</p>
+                    <button class="diff-btn" style="border-color:#4ade80;" onclick="startPianoGame('easy')">🌟 簡單 (慢速/8題)</button>
+                    <button class="diff-btn" style="border-color:#facc15;" onclick="startPianoGame('medium')">🔥 中等 (中速/16題)</button>
+                    <button class="diff-btn" style="border-color:#f87171;" onclick="startPianoGame('hard')">💀 困難 (快速/24題)</button>
+                </div>
+
+                <div class="piano-start-screen" id="pg-result-screen" style="display:none; z-index: 25; background: rgba(15, 23, 42, 0.98);">
+                    <h2 id="pg-result-title" style="color:#f87171; margin-bottom:10px; font-size: 2.5em;">遊戲結束</h2>
+                    <p id="pg-result-msg" style="margin-bottom:30px; font-size:1.2em; line-height:1.6;">
+                        心心用完囉！所有的詞彙提示都在架構的「💡 自我增值」中。<br>鼓勵你們回去學習後再來挑戰！
+                    </p>
+                    <div>
+                        <button class="diff-btn" style="border-color:#4ade80; background:#064e3b;" onclick="retryPianoGame()">🔄 再次挑戰</button>
+                        <button class="diff-btn" style="border-color:#facc15; background:#713f12;" onclick="closePianoGame()">📖 回去學習</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="piano-keys">
+                <div class="piano-key bg" onmousedown="pressPianoKey('bg')" onmouseup="releasePianoKey('bg')" ontouchstart="pressPianoKey('bg')" ontouchend="releasePianoKey('bg')">
+                    背景 / 緣由
+                    <div class="key-hint">按 Q</div>
+                </div>
+                <div class="piano-key comfort" onmousedown="pressPianoKey('comfort')" onmouseup="releasePianoKey('comfort')" ontouchstart="pressPianoKey('comfort')" ontouchend="releasePianoKey('comfort')">
+                    安慰 / 同情
+                    <div class="key-hint">按 W</div>
+                </div>
+                <div class="piano-key assist" onmousedown="pressPianoKey('assist')" onmouseup="releasePianoKey('assist')" ontouchstart="pressPianoKey('assist')" ontouchend="releasePianoKey('assist')">
+                    協助 / 支援
+                    <div class="key-hint">按 E</div>
+                </div>
+                <div class="piano-key encourage" onmousedown="pressPianoKey('encourage')" onmouseup="releasePianoKey('encourage')" ontouchstart="pressPianoKey('encourage')" ontouchend="releasePianoKey('encourage')">
+                    鼓勵 / 祝願
+                    <div class="key-hint">按 R</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="l2-toast"><span id="l2-toast-msg">提示</span></div>
+
+    <script>
+        let l2CurrentPanel=1; let l2ActiveSlot=null; let collectedData = []; let highestL2Panel = 1;
+        
+        function showToast(msg, isSuccess = false) { 
+            const toast = document.getElementById('l2-toast'); 
+            document.getElementById('l2-toast-msg').innerText = msg; 
+            
+            if(isSuccess) {
+                toast.classList.add('success');
+            } else {
+                toast.classList.remove('success');
+            }
+
+            toast.classList.add('show'); 
+            
+            setTimeout(() => toast.classList.remove('show'), 3500); 
+        }
+
+        function navToPanel(num) {
+            if(num > highestL2Panel) return; 
+            document.getElementById('l2-done-overlay').style.display = 'none';
+            
+            if(document.getElementById('l2-task-'+l2CurrentPanel)) document.getElementById('l2-task-'+l2CurrentPanel).classList.remove('active');
+            document.getElementById('dot-'+l2CurrentPanel).classList.remove('active');
+            
+            l2CurrentPanel = num;
+            
+            if(document.getElementById('l2-task-'+l2CurrentPanel)) document.getElementById('l2-task-'+l2CurrentPanel).classList.add('active');
+            document.getElementById('dot-'+l2CurrentPanel).classList.add('active');
+            
+            if(num === highestL2Panel && num !== 6) {
+                initL2Panel(num);
+            }
+            
+            const leftPanel = document.getElementById('main-left-panel');
+            
+            if(num === 6) {
+                document.getElementById('l2-right-wrapper').style.display = 'none';
+                
+                // 進入排版階段時隱藏資料區，顯示重組區
+                document.getElementById('all-docs-wrapper').style.display = 'none';
+                document.getElementById('mapping-wrapper').style.display = 'flex';
+                
+                leftPanel.classList.add('step5-mode'); 
+                
+                if(document.querySelectorAll('.mapping-pill').length === 0) populateFinalMapping(); 
+                
+                if(highestL2Panel === 6 && sourceEmptyCheck()) {
+                    document.getElementById('l2-mapping-right').classList.add('expanded-view');
+                    document.getElementById('l2-mapping-source').style.display = 'none';
+                }
+            } else {
+                document.getElementById('l2-right-wrapper').style.display = 'flex';
+                leftPanel.classList.remove('step5-mode'); 
+                
+                // 返回其他步驟時，確保全資料面板可見
+                document.getElementById('all-docs-wrapper').style.display = 'block';
+                document.getElementById('mapping-wrapper').style.display = 'none';
+            }
+        }
+
+        function initL2Panel(num){
+            l2ActiveSlot=null;
+            document.querySelectorAll('#l2-task-'+num+' .click-slot').forEach(b=>b.classList.remove('active', 'selected'));
+        }
+
+        function sourceEmptyCheck() {
+            const source = document.getElementById('l2-mapping-source');
+            return source && source.querySelectorAll('.mapping-pill:not(.used)').length === 0;
+        }
+
+        function checkL2MC(btn, isCorrect) {
+            const optionsContainer = btn.closest('.mcq-options');
+            if (optionsContainer.querySelector('.mcq-btn.correct')) return; 
+
+            const oldFeedbacks = optionsContainer.querySelectorAll('.feedback-msg');
+            oldFeedbacks.forEach(f => f.remove());
+
+            const feedbackText = btn.getAttribute('data-feedback') || '';
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback-msg ' + (isCorrect ? 'success' : 'error');
+            feedbackDiv.innerHTML = (isCorrect ? '✅ ' : '❌ ') + feedbackText;
+
+            if(isCorrect) { 
+                btn.classList.add('correct'); 
+                checkL2PanelComplete(); 
+            } else { 
+                btn.classList.add('wrong'); 
+                setTimeout(() => btn.classList.remove('wrong'), 800); 
+            }
+            
+            btn.insertAdjacentElement('afterend', feedbackDiv);
+        }
+
+        document.querySelectorAll('#level2-view .click-slot').forEach(slot => {
+            slot.addEventListener('click', function() {
+                if(this.classList.contains('correct')) return;
+                document.querySelectorAll('#level2-view .click-slot').forEach(b => b.classList.remove('active', 'selected'));
+                this.classList.add('active', 'selected');
+                l2ActiveSlot = this;
+            });
+        });
+
+        document.querySelectorAll('.clickable-text').forEach(textSpan => {
+            textSpan.addEventListener('click', function(e) {
+                e.stopPropagation(); 
+                if(this.classList.contains('used')) return; 
+                if(!l2ActiveSlot) { showToast("⚠️ 請先點選右側的黃色目標空格！", false); return; }
+                
+                const val = this.getAttribute('data-val');
+                const targetAns = l2ActiveSlot.getAttribute('data-ans');
+                
+                const targetAnsArray = targetAns ? targetAns.split('|') : [];
+                
+                if(targetAnsArray.includes(val)) {
+                    l2ActiveSlot.innerHTML = val + " ✔";
+                    l2ActiveSlot.classList.remove('active');
+                    l2ActiveSlot.classList.add('correct');
+                    this.classList.add('used');
+                    const slotTarget = l2ActiveSlot.getAttribute('data-target') || this.getAttribute('data-target') || 'none';
+                    addToCollection(val, slotTarget);
+                    l2ActiveSlot = null; checkL2PanelComplete();
+                } else {
+                    l2ActiveSlot.classList.add('error'); setTimeout(() => l2ActiveSlot.classList.remove('error'), 500);
+                    showToast("❌ 找錯地方或點錯文字了！請再仔細閱讀。", false);
+                }
+            });
+        });
+
+        function addToCollection(text, targetSlot) {
+            collectedData.push({ text: text, target: targetSlot });
+            const container = document.getElementById('data-pills-container');
+            if(container.querySelector('span')) container.innerHTML = ''; 
+            const pill = document.createElement('div');
+            pill.className = 'data-pill'; pill.innerText = text;
+            container.appendChild(pill);
+        }
+
+        function checkL2PanelComplete() {
+            const currentTask = document.getElementById('l2-task-'+l2CurrentPanel);
+            if(!currentTask) return;
+            const slots = currentTask.querySelectorAll('.click-slot');
+            const mcs = currentTask.querySelectorAll('.mcq-block');
+
+            let allDone = true; 
+            slots.forEach(s => { if(!s.classList.contains('correct')) allDone = false; });
+            mcs.forEach(mc => { if(!mc.querySelector('.mcq-btn.correct')) allDone = false; });
+
+            if(allDone) {
+                document.getElementById('dot-'+l2CurrentPanel).classList.add('done');
+                document.getElementById('dot-'+l2CurrentPanel).classList.add('unlocked');
+                setTimeout(() => { document.getElementById('l2-done-overlay').style.display = 'flex'; }, 500);
+            }
+        }
+
+        function processNextL2Panel() {
+            document.getElementById('l2-done-overlay').style.display = 'none';
+            if (highestL2Panel === l2CurrentPanel) {
+                highestL2Panel++;
+                document.getElementById('dot-'+highestL2Panel).classList.add('unlocked');
+            }
+            navToPanel(l2CurrentPanel + 1);
+        }
+
+        let l2ActivePill = null;
+        function populateFinalMapping() {
+            document.getElementById('data-bank-bar').style.display = 'none'; 
+            const source = document.getElementById('l2-mapping-source');
+            source.innerHTML = '<div style=\"font-weight:bold; color:#b45309; margin-bottom:10px;\">📂 點擊分配資料卡片：</div>'; 
+            
+            // 將 signoff 中的「客戶服務部經理李明哲」拆分處理，確保邏輯流暢
+            collectedData.forEach((item, idx) => {
+                let displayTxt = item.text;
+                if(item.target === 'signoff' && displayTxt === '李明哲') {
+                     const hasTitle = collectedData.find(d => d.text.includes('經理'));
+                     if(hasTitle) displayTxt = '客戶服務部經理 李明哲';
+                     if(item.text !== '李明哲') return; // 如果是獨立職稱，不生成 pill
+                }
+
+                const pill = document.createElement('div');
+                pill.className = 'mapping-pill'; pill.innerText = item.text; pill.dataset.id = idx;
+                
+                // 特殊處理：確保職銜和人名都能配對到 signoff
+                if(item.text.includes('經理') || item.text === '李明哲') {
+                     pill.dataset.target = 'signoff';
+                } else if(item.text === '陸世榮' || item.text === '世榮') {
+                     pill.dataset.target = 'salutation';
+                } else {
+                     pill.dataset.target = item.target; 
+                }
+
+                pill.addEventListener('click', function() {
+                    source.querySelectorAll('.mapping-pill').forEach(p => p.classList.remove('selected'));
+                    this.classList.add('selected'); l2ActivePill = this;
+                });
+                source.appendChild(pill);
+            });
+
+            document.querySelectorAll('.structure-slot').forEach(slot => {
+                slot.addEventListener('click', function() {
+                    if(!l2ActivePill) { showToast("⚠️ 請先點擊左側的藍色資料卡片！", false); return; }
+                    const expectedTarget = this.dataset.slot;
+                    
+                    if(l2ActivePill.dataset.target === expectedTarget) {
+                        
+                        const textDiv = document.createElement('div'); textDiv.className = 'data-box'; textDiv.innerText = "✔ " + l2ActivePill.innerText;
+                        this.querySelector('.slot-content').appendChild(textDiv);
+                        this.style.borderColor = "#14b8a6";
+                        l2ActivePill.classList.add('used'); l2ActivePill = null;
+                        
+                        const btn = this.querySelector('.self-improve-btn');
+                        if (btn) btn.classList.add('show');
+
+                        let remaining = Array.from(source.querySelectorAll('.mapping-pill:not(.used)'));
+                        if(remaining.length === 0) {
+                            document.getElementById('dot-6').classList.add('done');
+                            source.style.display = 'none';
+                            const rightSide = document.getElementById('l2-mapping-right');
+                            rightSide.classList.add('expanded-view');
+                            
+                            // 修正顯示橫幅邏輯：只要存在這個元素，就把它設定為顯示
+                            const banner = document.getElementById('l2-success-banner');
+                            if (banner) {
+                                banner.style.display = 'block';
+                            }
+                        }
+                    } else {
+                        this.style.borderColor = "#ef4444"; setTimeout(()=> this.style.borderColor = "#94a3b8", 500);
+                        showToast("❌ 這份資料不屬於這個段落哦！請參考括號內的提示再想想。", false);
+                    }
+                });
+            });
+        }
+
+        // ================= 自我增值 Modal =================
+        const improveData = {
+            intro: {
+                html: `
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">一、交代背景 (說明寫信原因)</div><div class=\"improve-example\">
+                        <ul style=\"padding-left: 20px; margin: 0;\">
+                            <li><b>驚悉 / 獲悉</b><br>
+                                <i>📖 白話解釋：驚訝地聽到 / 剛剛得知消息。</i><br>
+                                <i>📝 例句：驚悉 閣下前天外出執行職務時不幸遭遇車禍。</i></li>
+                            <li style=\"margin-top: 15px;\"><b>玉體違和 / 抱恙</b><br>
+                                <i>📖 白話解釋：身體不舒服、生病了。</i><br>
+                                <i>📝 例句：忽聞 閣下玉體違和，需入院接受手術。</i></li>
+                            <li style=\"margin-top: 15px;\"><b>遭遇無妄之災</b><br>
+                                <i>📖 白話解釋：平白無故遭遇到災禍。</i><br>
+                                <i>📝 例句：得知府上昨夜遭遇火災，蒙受無妄之災。</i></li>
+                            <li style=\"margin-top: 15px;\"><b>仙逝 / 辭世</b><br>
+                                <i>📖 白話解釋：委婉表達過世。</i><br>
+                                <i>📝 例句：驚悉 尊翁 (父親) 日前仙逝。</i></li>
+                        </ul>
+                    </div></div>
+                    
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">二、表示慰問 (表達關心與同情)</div><div class=\"improve-example\">
+                        <ul style=\"padding-left: 20px; margin: 0;\">
+                            <li><b>深表同情 / 誠摯慰問 (正式)</b><br>
+                                <i>📝 例句：我們對你的遭遇深表同情，特致函表達誠摯的慰問。</i></li>
+                            <li style=\"margin-top: 15px;\"><b>深表哀悼 / 深感惋惜 (正式)</b><br>
+                                <i>📝 例句：我們謹代表公司致以最深切的哀悼；或對失去工作深感惋惜。</i></li>
+                            <li style=\"margin-top: 20px; border-top: 1px dashed #ccc; padding-top: 15px;\"><b>💬 書面白話短句補充 (拉近距離、更顯真誠)：</b><br><br>
+                                • 得知你的情況，大家都非常擔心。<br>
+                                • 聽到這個消息，部門的同事都感到很難過。<br>
+                                • 希望這封信與一點心意，能為你帶來一點安慰。<br>
+                                • 我們與你同在，請不要獨自承受。<br>
+                                • 真心希望能為你分擔一些壓力。<br>
+                                • 這段時間你一定很辛苦，我們都很心疼。
+                            </li>
+                        </ul>
+                    </div></div>
+                `
+            },
+            stance: {
+                html: `
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">展現企業/機構的關顧立場</div><div class=\"improve-example\">
+                        <div class=\"example-block\">
+                            <b>📝 情境：強調員工福利</b><br>
+                            本公司一直視員工為最重要的資產，積極推廣關顧員工的企業文化。得知是次意外後，管理層已即時指示相關部門，務求為你提供最適切的支援。
+                        </div>
+                        <div class=\"example-block\">
+                            <b>📝 情境：強調社會責任 (如題)</b><br>
+                            公司一直重視社會企業責任，及關心員工福祉。自我們參加了社會關愛企業計劃，一直致力於保障僱員的福利。因此，公司知道這次意外發生後，已盡快為你提供合適的支援。
+                        </div>
+                    </div></div>
+                `
+            },
+            details: {
+                html: `
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">高階表達法：提供協助與安排</div><div class=\"improve-example\">
+                        <ul style=\"padding-left: 20px; margin: 0;\">
+                            <li><b>解燃眉之急</b><br>
+                                <i>📖 白話解釋：幫忙解決像火燒眉毛一樣、眼前最急迫的困難。</i><br>
+                                <i>📝 正式例句：隨信附上五千元支票，聊表公司同仁的心意，希望能緩解你在經濟上的燃眉之急。</i><br>
+                                <i>💬 白話替代：這是一點點心意，希望能幫你稍微減輕眼前的經濟壓力。</i></li>
+                            <li style=\"margin-top: 15px;\"><b>義不容辭</b><br>
+                                <i>📖 白話解釋：在道義上絕對不能推辭，一定會幫忙到底。</i><br>
+                                <i>📝 正式例句：倘若你在辦理保險理賠上需要任何協助，人事部定當義不容辭。</i><br>
+                                <i>💬 白話替代：保險理賠方面如果有需要幫忙的地方，這是我們應該做的，請隨時找我們。</i></li>
+                            <li style=\"margin-top: 15px;\"><b>聊表寸心</b><br>
+                                <i>📖 白話解釋：稍微表達一下自己微薄的心意（謙虛的說法）。</i><br>
+                                <i>📝 正式例句：我們特意送上鮮花與果籃，聊表寸心，望能為你帶來一點安慰。</i><br>
+                                <i>💬 白話替代：送上水果籃，只是一點點小心意，希望能讓你開心一點。</i></li>
+                            <li style=\"margin-top: 15px;\"><b>無後顧之憂</b><br>
+                                <i>📖 白話解釋：沒有後方的顧慮，不用擔心背後的事情。</i><br>
+                                <i>📝 正式例句：你的職務已由部門同事暫時代理，請你安心休養，無後顧之憂。</i><br>
+                                <i>💬 白話替代：工作我們都幫你分擔好了，你什麼都不用管，專心把身體養好就好！</i></li>
+                        </ul>
+                    </div></div>
+                `
+            },
+            encouragement: {
+                html: `
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">🌟 白話文超暖心安慰用語 (不咬文嚼字)</div><div class=\"improve-example\">
+                        <div class=\"example-block\">
+                            <b>💕 針對受傷/生病：</b><br>
+                            「知道你現在一定很不舒服，請你什麼都別管，好好把身體養好最重要。公司這邊有我們頂著，不用擔心！」<br>
+                            「不要給自己太大壓力，復原需要時間，慢慢來，我們都會等你回來。」
+                        </div>
+                        <div class=\"example-block\">
+                            <b>💕 針對遭遇挫折/意外：</b><br>
+                            「發生這種事真的很無奈，但只要人平安沒事就好。接下來有什麼需要幫忙的，隨時跟我說，千萬不要客氣。」<br>
+                            「這段時間你一定很辛苦，如果覺得累了、想找人說說話，隨時可以打給我。」
+                        </div>
+                        <div class=\"example-block\">
+                            <b>💕 針對失去親人：</b><br>
+                            「知道你現在一定很傷心，這種痛很難用言語形容。想哭就好好哭一場吧，我們會一直在你身邊陪著你。」
+                        </div>
+                    </div></div>
+
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">正式鼓勵用語：受傷或患病</div><div class=\"improve-example\">
+                        <div class=\"example-block\">
+                            <b>📝 寫作句型：</b><br>
+                            「<b>吉人自有天相</b>(好人自然會有上天的保護)，相信經過醫護人員的悉心照料，你定能早日出院。」<br>
+                            「常言道：『休息是為了走更遠的路』，千萬不要<b>操之過急</b>(做事太急躁)。只要堅強面對，積極配合治療，相信你很快就能恢復如初。」
+                        </div>
+                    </div></div>
+
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">正式鼓勵用語：面對逆境/財物損失/失業</div><div class=\"improve-example\">
+                        <div class=\"example-block\">
+                            <b>📝 寫作句型：</b><br>
+                            「俗語說：『<b>天有不測風雲，人有旦夕禍福。</b>』財物損失事小，最重要是一家人平安無事。希望你和家人振作起來，凡事往好的方面想。」<br>
+                            「古語有云：『<b>塞翁失馬，焉知非福</b>』，一時的失意不足為懼。以你的才能，定能很快找到一份更適合自己的工作。」<br>
+                            「人生不如意事十常八九，只要堅強面對，困境總會過去的。我們是同事，理應<b>同舟共濟</b>。」
+                        </div>
+                    </div></div>
+
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">正式鼓勵用語：面對喪親之痛</div><div class=\"improve-example\">
+                        <div class=\"example-block\">
+                            <b>📝 寫作句型：</b><br>
+                            「人生無常，<b>如草露風霜</b>。知道一切的慰問均無法緩減你失去至親之痛，但請你節哀順變，保重身體。」<br>
+                            「花開花落，世間萬物都有始有終，這屬於自然規律。活著的人就應該好好生活，這樣才能讓逝者安息。」
+                        </div>
+                    </div></div>
+                `
+            },
+            closing: {
+                html: `
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">祝頌語 (根據情境選擇)</div><div class=\"improve-example\">
+                        <b>📝 針對受傷/患病：</b>祝 早日康復<br><br>
+                        <b>📝 針對遭遇災禍/損失：</b>祝 一切平安 / 早日重建家園<br><br>
+                        <b>📝 針對親友離世：</b>祝 大安 / 節哀順變<br><br>
+                        <b>📝 針對失業/不順心：</b>祝 一切順利 / 生活安好
+                    </div></div>
+                `
+            },
+            signoff: {
+                html: `
+                    <div class=\"improve-item\"><div class=\"improve-phrase\">下款標準格式</div><div class=\"improve-example\"><b>📝 包含要素：</b><br>1. 公司名稱 ＋ 職稱<br>2. 簽署 (親筆手寫簽名)<br>3. 名字 ＋ 啟 / 謹啟<br><br>
+                    <b>💡 應用例句 (如本題)：</b><br>
+                    金寶家具中心客戶服務部經理<br>
+                    <div style=\"font-family: cursive; color: #1e3a8a; margin: 8px 0; font-size: 1.1em;\"><i>(手寫簽名)</i></div>
+                    李明哲 啟<br></div></div>
+                `
+            }
+        };
+
+        const sectionNames = {
+            'salutation': '上款', 'intro': '1. 引言',
+            'stance': '2. 主體 (公司立場)', 'details': '3. 主體 (交代細節)',
+            'encouragement': '4. 結語', 'closing': '祝頌語', 'signoff': '下款'
+        };
+
+        function openImproveModal(section) {
+            const modal = document.getElementById('improve-modal');
+            document.getElementById('im-title').innerText = "自我增值：" + sectionNames[section];
+            const contentBox = document.getElementById('im-content');
+            
+            const sectionData = improveData[section];
+            if(sectionData && sectionData.html) {
+                contentBox.innerHTML = sectionData.html;
+                contentBox.querySelectorAll('.improve-item').forEach(item => {
+                    item.addEventListener('click', function() { this.classList.toggle('open'); });
+                });
+            } else {
+                contentBox.innerHTML = '<p style=\"color:#64748b; padding:20px; text-align:center;\">此部分目前沒有額外的參考詞彙哦！</p>';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeImproveModal() {
+            document.getElementById('improve-modal').style.display = 'none';
+        }
+
+
+        // ================= 音效系統 =================
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playPianoTone(freq) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            // 包絡線 (Envelope) 模擬鋼琴的敲擊感
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        function playErrorTone() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+
+        // ================= 詞彙鋼琴挑戰遊戲 =================
+        const gameWordDb = {
+            easy: [
+                { w: "驚悉", t: "bg" }, { w: "發生車禍", t: "bg" },
+                { w: "深表同情", t: "comfort" }, { w: "節哀順變", t: "comfort" },
+                { w: "提供協助", t: "assist" }, { w: "慰問金", t: "assist" },
+                { w: "早日康復", t: "encourage" }, { w: "一切平安", t: "encourage" }
+            ],
+            medium: [
+                { w: "玉體違和", t: "bg" }, { w: "無妄之災", t: "bg" },
+                { w: "誠摯慰問", t: "comfort" }, { w: "深感惋惜", t: "comfort" },
+                { w: "解燃眉之急", t: "assist" }, { w: "無後顧之憂", t: "assist" },
+                { w: "塞翁失馬", t: "encourage" }, { w: "同舟共濟", t: "encourage" }
+            ],
+            hard: [
+                { w: "尊翁仙逝", t: "bg" }, { w: "積勞成疾", t: "bg" },
+                { w: "祈盼節哀", t: "comfort" }, { w: "感到悲痛", t: "comfort" },
+                { w: "聊表寸心", t: "assist" }, { w: "義不容辭", t: "assist" },
+                { w: "操之過急(不可)", t: "encourage" }, { w: "如草露風霜", t: "encourage" }
+            ]
+        };
+
+        const noteFreqs = {
+            'bg': 261.63, // C4
+            'comfort': 329.63, // E4
+            'assist': 392.00, // G4
+            'encourage': 523.25 // C5
+        };
+
+        let pgActive = false;
+        let pgScore = 0;
+        let pgLives = 3;
+        let pgWords = [];
+        let pgLoop;
+        let pgSpeed = 2; 
+        let pgSpawnRate = 1500; 
+        let lastSpawnTime = 0;
+        let pgPool = [];
+
+        function openPianoGame() {
+            initAudio();
+            document.getElementById('piano-game-modal').style.display = 'flex';
+            document.getElementById('pg-start-screen').style.display = 'flex';
+            document.getElementById('pg-result-screen').style.display = 'none';
+            document.querySelectorAll('.falling-word').forEach(e => e.remove());
+        }
+
+        function closePianoGame() {
+            pgActive = false;
+            cancelAnimationFrame(pgLoop);
+            document.getElementById('piano-game-modal').style.display = 'none';
+        }
+
+        function retryPianoGame() {
+            document.getElementById('pg-result-screen').style.display = 'none';
+            document.getElementById('pg-start-screen').style.display = 'flex';
+            document.querySelectorAll('.falling-word').forEach(e => e.remove());
+        }
+
+        function showResultScreen(isWin) {
+            document.getElementById('pg-result-title').innerText = isWin ? "🎉 恭喜通關！" : "💀 遊戲結束";
+            document.getElementById('pg-result-title').style.color = isWin ? "#4ade80" : "#f87171";
+            
+            document.getElementById('pg-result-msg').innerHTML = isWin 
+                ? `太厲害了！你的分數是：<span style="color:#facc15; font-size:1.5em; font-weight:bold;">${pgScore}</span> 分。<br>你已經完美掌握了慰問信的各類詞彙！`
+                : `心心用完囉！你的分數是：<span style="color:#facc15; font-size:1.5em; font-weight:bold;">${pgScore}</span> 分。<br>所有的詞彙提示都在架構的「💡 自我增值」中。<br>鼓勵你們回去學習後再來挑戰！`;
+            
+            document.getElementById('pg-result-screen').style.display = 'flex';
+        }
+
+        function startPianoGame(diff) {
+            initAudio();
+            document.getElementById('pg-start-screen').style.display = 'none';
+            document.getElementById('pg-result-screen').style.display = 'none';
+            
+            pgScore = 0;
+            pgWords = [];
+            
+            if (diff === 'easy') { 
+                pgSpeed = 1.4; pgSpawnRate = 2000; pgLives = 6; 
+                pgPool = [...gameWordDb[diff]].sort(() => Math.random() - 0.5).slice(0, 8);
+            }
+            else if (diff === 'medium') { 
+                pgSpeed = 2.45; pgSpawnRate = 1200; pgLives = 12; 
+                pgPool = [...gameWordDb[diff], ...gameWordDb[diff]].sort(() => Math.random() - 0.5).slice(0, 16);
+            }
+            else if (diff === 'hard') { 
+                pgSpeed = 2.45; pgSpawnRate = 800; pgLives = 18; 
+                pgPool = [...gameWordDb[diff], ...gameWordDb[diff], ...gameWordDb[diff]].sort(() => Math.random() - 0.5).slice(0, 24);
+            }
+
+            updateStats();
+            pgActive = true;
+            lastSpawnTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateStats() {
+            document.getElementById('pg-score').innerText = pgScore;
+            // 心心太多可能會破版，每行最多顯示9顆
+            let livesText = "";
+            for(let i = 0; i < pgLives; i++) {
+                livesText += "❤️";
+                if((i + 1) % 9 === 0) livesText += "<br>";
+            }
+            document.getElementById('pg-lives').innerHTML = livesText || "💔";
+        }
+
+        function spawnWord(timestamp) {
+            if (pgPool.length === 0) return;
+
+            let wordData = pgPool.pop();
+            let el = document.createElement('div');
+            el.className = 'falling-word';
+            el.innerText = wordData.w;
+            el.style.top = '-50px';
+            
+            let offset = (Math.random() - 0.5) * 40; 
+            el.style.left = `calc(50% + ${offset}px)`;
+
+            document.getElementById('pg-play-area').appendChild(el);
+            
+            pgWords.push({ el: el, type: wordData.t, y: -50 });
+        }
+
+        function gameLoop(timestamp) {
+            if (!pgActive) return;
+
+            if (timestamp - lastSpawnTime > pgSpawnRate && pgPool.length > 0) {
+                spawnWord(timestamp);
+                lastSpawnTime = timestamp;
+            }
+
+            let playAreaHeight = document.getElementById('pg-play-area').offsetHeight;
+            
+            for (let i = pgWords.length - 1; i >= 0; i--) {
+                let w = pgWords[i];
+                w.y += pgSpeed;
+                w.el.style.top = w.y + 'px';
+
+                if (w.y > playAreaHeight) {
+                    w.el.remove();
+                    pgWords.splice(i, 1);
+                    loseLife();
+                }
+            }
+
+            // Win condition
+            if (pgPool.length === 0 && pgWords.length === 0 && pgLives > 0) {
+                pgActive = false;
+                setTimeout(() => showResultScreen(true), 500);
+                return;
+            }
+
+            if (pgLives > 0) {
+                pgLoop = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function loseLife() {
+            playErrorTone();
+            pgLives--;
+            updateStats();
+            
+            let flash = document.getElementById('pg-flash');
+            flash.className = 'flash-overlay error';
+            setTimeout(() => { flash.className = 'flash-overlay'; }, 200);
+
+            if (pgLives <= 0) {
+                pgActive = false;
+                setTimeout(() => showResultScreen(false), 500);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(!pgActive) return;
+            const keyMap = { 'q': 'bg', 'w': 'comfort', 'e': 'assist', 'r': 'encourage' };
+            const k = e.key.toLowerCase();
+            if(keyMap[k]) {
+                pressPianoKey(keyMap[k]);
+                setTimeout(() => releasePianoKey(keyMap[k]), 100);
+            }
+        });
+
+        function pressPianoKey(type) {
+            if (!pgActive) return;
+            initAudio();
+            
+            document.querySelector(`.piano-key.${type}`).classList.add('pressed');
+
+            if (pgWords.length > 0) {
+                pgWords.sort((a, b) => b.y - a.y);
+                let targetWord = pgWords[0];
+
+                if (targetWord.type === type) {
+                    playPianoTone(noteFreqs[type]);
+                    pgScore += 10;
+                    updateStats();
+                    
+                    let flash = document.getElementById('pg-flash');
+                    flash.className = 'flash-overlay success';
+                    setTimeout(() => { flash.className = 'flash-overlay'; }, 200);
+
+                    targetWord.el.remove();
+                    pgWords.shift();
+                } else {
+                    loseLife();
+                }
+            } else {
+                playPianoTone(noteFreqs[type]); 
+            }
+        }
+
+        function releasePianoKey(type) {
+            let el = document.querySelector(`.piano-key.${type}`);
+            if(el) el.classList.remove('pressed');
+        }
+
+    </script>
+</body>
+</html>
