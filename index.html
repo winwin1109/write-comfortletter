@@ -131,6 +131,10 @@
         .piano-stats span { color: #fbbf24; }
         .piano-play-area { flex: 1; position: relative; background: linear-gradient(to bottom, #0f172a, #1e293b); overflow: hidden; }
         
+        /* 鋼琴遊戲判定區 */
+        .hit-zone { position: absolute; bottom: 0; left: 0; width: 100%; height: 130px; background: linear-gradient(to bottom, rgba(250, 204, 21, 0.05), rgba(250, 204, 21, 0.25)); border-top: 2px dashed #facc15; z-index: 4; pointer-events: none; display: flex; justify-content: center; color: #facc15; font-weight: bold; padding-top: 8px; letter-spacing: 2px; opacity: 0; transition: opacity 0.3s; font-size: 0.9em;}
+        .hit-zone.active { opacity: 1; }
+
         /* Falling words */
         .falling-word { position: absolute; left: 50%; transform: translateX(-50%); background: white; color: #0f172a; font-weight: bold; font-size: 1.2em; padding: 15px 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 3px solid #cbd5e1; z-index: 5; text-align: center; white-space: nowrap;}
         
@@ -514,6 +518,7 @@
             
             <div class="piano-play-area" id="pg-play-area">
                 <div class="flash-overlay" id="pg-flash"></div>
+                <div class="hit-zone" id="pg-hit-zone">▼ 請在此區間點擊琴鍵 ▼</div>
                 
                 <div class="piano-start-screen" id="pg-start-screen">
                     <h2 style="color:#facc15; margin-bottom:10px;">請選擇難度</h2>
@@ -879,7 +884,7 @@
                         </div>
                         <div class=\"example-block\">
                             <b>💕 針對遭遇挫折/意外：</b><br>
-                            「發生這種事真的很無奈，但只要人平安沒事就好。接下來有什麼需要幫忙的，隨時跟我說，千萬不要客氣。」<br>
+                            「發生這種事真的很無奈，但只要人平安沒事就好。接下來有什麼需要幫忙的隨時跟我說，千萬不要客氣。」<br>
                             「這段時間你一定很辛苦，如果覺得累了、想找人說說話，隨時可以打給我。」
                         </div>
                         <div class=\"example-block\">
@@ -1056,6 +1061,7 @@
         function closePianoGame() {
             pgActive = false;
             cancelAnimationFrame(pgLoop);
+            document.getElementById('pg-hit-zone').classList.remove('active');
             document.getElementById('piano-game-modal').style.display = 'none';
         }
 
@@ -1066,6 +1072,7 @@
         }
 
         function showResultScreen(isWin) {
+            document.getElementById('pg-hit-zone').classList.remove('active');
             document.getElementById('pg-result-title').innerText = isWin ? "🎉 恭喜通關！" : "💀 遊戲結束";
             document.getElementById('pg-result-title').style.color = isWin ? "#4ade80" : "#f87171";
             
@@ -1080,6 +1087,7 @@
             initAudio();
             document.getElementById('pg-start-screen').style.display = 'none';
             document.getElementById('pg-result-screen').style.display = 'none';
+            document.getElementById('pg-hit-zone').classList.add('active');
             
             pgScore = 0;
             pgWords = [];
@@ -1093,7 +1101,7 @@
                 pgPool = [...gameWordDb[diff], ...gameWordDb[diff]].sort(() => Math.random() - 0.5).slice(0, 16);
             }
             else if (diff === 'hard') { 
-                pgSpeed = 2.45; pgSpawnRate = 800; pgLives = 18; 
+                pgSpeed = 2.45; pgSpawnRate = 1200; pgLives = 18; 
                 pgPool = [...gameWordDb[diff], ...gameWordDb[diff], ...gameWordDb[diff]].sort(() => Math.random() - 0.5).slice(0, 24);
             }
 
@@ -1196,23 +1204,32 @@
             
             document.querySelector(`.piano-key.${type}`).classList.add('pressed');
 
+            let playAreaHeight = document.getElementById('pg-play-area').offsetHeight;
+            let hitZoneTop = playAreaHeight - 130; // 配合 CSS 的 height 數值，設定判定區頂部
+
             if (pgWords.length > 0) {
                 pgWords.sort((a, b) => b.y - a.y);
                 let targetWord = pgWords[0];
 
-                if (targetWord.type === type) {
-                    playPianoTone(noteFreqs[type]);
-                    pgScore += 10;
-                    updateStats();
-                    
-                    let flash = document.getElementById('pg-flash');
-                    flash.className = 'flash-overlay success';
-                    setTimeout(() => { flash.className = 'flash-overlay'; }, 200);
+                // 只有當最底部的字詞掉進判定區時，才進行判定
+                if (targetWord.y > hitZoneTop) {
+                    if (targetWord.type === type) {
+                        playPianoTone(noteFreqs[type]);
+                        pgScore += 10;
+                        updateStats();
+                        
+                        let flash = document.getElementById('pg-flash');
+                        flash.className = 'flash-overlay success';
+                        setTimeout(() => { flash.className = 'flash-overlay'; }, 200);
 
-                    targetWord.el.remove();
-                    pgWords.shift();
+                        targetWord.el.remove();
+                        pgWords.shift();
+                    } else {
+                        loseLife();
+                    }
                 } else {
-                    loseLife();
+                    // 若字詞還未進入判定區，僅播放琴音而不作任何計分或扣分，避免誤觸
+                    playPianoTone(noteFreqs[type]); 
                 }
             } else {
                 playPianoTone(noteFreqs[type]); 
